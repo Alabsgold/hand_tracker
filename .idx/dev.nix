@@ -1,53 +1,77 @@
-# To learn more about how to use Nix to configure your environment
-# see: https://developers.google.com/idx/guides/customize-idx-env
 { pkgs, ... }: {
-  # Which nixpkgs channel to use.
-  channel = "stable-24.05"; # or "unstable"
-  # Use https://search.nixos.org/packages to find packages
+  # Use the stable-24.05 channel for Nix packages
+  channel = "stable-24.05";
+
+  # A list of packages to install from the specified channel.
   packages = [
-    # pkgs.go
-    # pkgs.python311
-    # pkgs.python311Packages.pip
-    # pkgs.nodejs_20
-    # pkgs.nodePackages.nodemon
+    pkgs.nodejs_20 # Provides Node.js and npm
+    # Add necessary packages for graphics and media
+    pkgs.xorg.libX11
+    pkgs.xorg.libXcomposite
+    pkgs.xorg.libXcursor
+    pkgs.xorg.libXdamage
+    pkgs.xorg.libXext
+    pkgs.xorg.libXfixes
+    pkgs.xorg.libXi
+    pkgs.xorg.libXrandr
+    pkgs.xorg.libXrender
+    pkgs.xorg.libXtst
+    pkgs.xorg.libxcb
+    pkgs.xorg.libxkbcommon
+    pkgs.wayland
+    pkgs.mesa
+    pkgs.libglvnd
+    pkgs.alsa-lib
+    pkgs.at-spi2-atk
+    pkgs.at-spi2-core
+    pkgs.atk
+    pkgs.cairo
+    pkgs.cups
+    pkgs.dbus
+    pkgs.expat
+    pkgs.fontconfig
+    pkgs.freetype
+    pkgs.gdk-pixbuf
+    pkgs.glib
+    pkgs.gtk3
+    pkgs.harfbuzz
+    pkgs.pango
+    pkgs.nspr
+    pkgs.nss
   ];
-  # Sets environment variables in the workspace
-  env = {};
+
+  # VS Code extensions to install from the Open VSX Registry.
   idx = {
-    # Search for the extensions you want on https://open-vsx.org/ and use "publisher.id"
     extensions = [
-      # "vscodevim.vim"
-      "google.gemini-cli-vscode-ide-companion"
+      "dbaeumer.vscode-eslint"
+      "esbenp.prettier-vscode"
+      "bradlc.vscode-tailwindcss"
+      "ms-vscode.vscode-typescript-next"
     ];
-    # Enable previews
+
+    # Workspace lifecycle hooks.
+    workspace = {
+      # Runs when a workspace is first created.
+      onCreate = {
+        # Install project dependencies if package.json exists
+        npm-install = "if [ -f package.json ]; then npm install; fi";
+      };
+
+      # Runs every time the workspace is (re)started.
+      onStart = {
+        # Automatically start the development server if the project is initialized.
+        start-dev-server = "if [ -f package.json ]; then npm run dev; fi";
+      };
+    };
+
+    # Configure a web preview for the application.
     previews = {
       enable = true;
       previews = {
-        # web = {
-        #   # Example: run "npm run dev" with PORT set to IDX's defined port for previews,
-        #   # and show it in IDX's web preview panel
-        #   command = ["npm" "run" "dev"];
-        #   manager = "web";
-        #   env = {
-        #     # Environment variables to set for your server
-        #     PORT = "$PORT";
-        #   };
-        # };
-      };
-    };
-    # Workspace lifecycle hooks
-    workspace = {
-      # Runs when a workspace is first created
-      onCreate = {
-        # Example: install JS dependencies from NPM
-        # npm-install = "npm install";
-        # Open editors for the following files by default, if they exist:
-        default.openFiles = [ ".idx/dev.nix" "README.md" ];
-      };
-      # Runs when the workspace is (re)started
-      onStart = {
-        # Example: start a background task to watch and re-build backend code
-        # watch-backend = "npm run watch-backend";
+        web = {
+          command = ["npm" "run" "dev" "--" "--port" "$PORT" "--host" "0.0.0.0"];
+          manager = "web";
+        };
       };
     };
   };
